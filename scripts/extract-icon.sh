@@ -42,6 +42,7 @@ step() { echo "→ $*"; }
 # ── Validate args ─────────────────────────────────────────────────────────────
 [[ -z "$URL"  ]] && err "Missing url argument.\nUsage: $0 <url> <output-name> [size]"
 [[ -z "$NAME" ]] && err "Missing output-name argument.\nUsage: $0 <url> <output-name> [size]"
+[[ "$NAME" == *"/"* || "$NAME" == *".."* ]] && err "Invalid output-name (must be a bare slug): $NAME"
 
 mkdir -p "$ICONS_DIR"
 
@@ -69,8 +70,7 @@ if is_dmg "$DOWNLOAD"; then
   mkdir -p "$MOUNT_POINT"
   hdiutil attach "$DOWNLOAD" \
     -mountpoint "$MOUNT_POINT" \
-    -nobrowse -quiet -readonly \
-    -noverify || err "Could not mount DMG."
+    -nobrowse -quiet -readonly || err "Could not mount DMG."
   APP_PATH=$(find "$MOUNT_POINT" -maxdepth 4 -name "*.app" -type d 2>/dev/null | head -1)
 
 elif is_zip "$DOWNLOAD"; then
